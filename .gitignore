@@ -1,0 +1,8 @@
+.cache/
+.venv/
+__pycache__/
+*.pyc
+vosk-model-*/
+*.zip
+.DS_Store
+.ipynb_checkpoints/

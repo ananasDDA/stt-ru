@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stt-ru демо</title>
+<meta name="description" content="Распознавание русской речи прямо в браузере. Whisper через transformers.js, без сервера.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p class="meta">stt-ru / v0.1</p>
+  <h1>Русская речь в текст. Прямо в браузере.</h1>
+  <p class="sub">Whisper работает у вас на устройстве. Аудио никуда не уходит.</p>
+
+  <hr>
+
+  <div class="row">
+    <label class="meta" for="model">модель</label>
+    <select id="model" class="meta">
+      <option value="onnx-community/whisper-tiny">whisper-tiny · ~41 МБ</option>
+      <option value="onnx-community/whisper-base" selected>whisper-base · ~77 МБ</option>
+      <option value="onnx-community/whisper-small">whisper-small · ~249 МБ</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button id="rec" class="primary" type="button"><span class="dot" hidden></span><span id="rec-label">Записать</span></button>
+    <label class="secondary" for="file">Выбрать файл</label>
+    <input id="file" type="file" accept="audio/*,video/*" hidden>
+  </div>
+
+  <p id="status" class="meta status">готово к работе</p>
+
+  <hr>
+
+  <p class="meta">текст</p>
+  <pre id="out" class="out" aria-live="polite"></pre>
+  <button id="copy" class="secondary small" type="button" hidden>Скопировать</button>
+
+  <hr>
+
+  <p class="meta foot">Модель скачивается один раз и кешируется браузером. Первый запуск дольше. <a href="https://github.com/ananasDDA/stt-ru">GitHub</a></p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
