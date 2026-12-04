@@ -3,17 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stt-ru демо</title>
+<title>РУ STT в браузере</title>
 <meta name="description" content="Распознавание русской речи прямо в браузере. Whisper через transformers.js, без сервера.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
-  <p class="meta">stt-ru / v0.1</p>
-  <h1>Русская речь в текст. Прямо в браузере.</h1>
+  <div class="top">
+    <p class="meta">stt-ru / v0.1</p>
+    <nav class="meta">
+      <a href="#models">модели</a>
+      <a href="#install">установка</a>
+      <a href="#python">python</a>
+      <button id="logs-open" class="link" type="button">логи</button>
+    </nav>
+  </div>
+
+  <h1>РУ STT в браузере</h1>
   <p class="sub">Whisper работает у вас на устройстве. Аудио никуда не уходит.</p>
 
   <hr>
@@ -33,18 +42,108 @@
     <input id="file" type="file" accept="audio/*,video/*" hidden>
   </div>
 
-  <p id="status" class="meta status">готово к работе</p>
+  <canvas id="wave" class="wave" hidden></canvas>
+  <p id="status" class="meta status"></p>
+
+  <section id="result" hidden>
+    <hr>
+    <p class="meta">текст</p>
+    <pre id="out" class="out" aria-live="polite"></pre>
+    <button id="copy" class="secondary small" type="button">Скопировать</button>
+  </section>
+
+  <p class="meta foot">Модель скачивается один раз и кешируется браузером. Первый запуск дольше.</p>
 
   <hr>
 
-  <p class="meta">текст</p>
-  <pre id="out" class="out" aria-live="polite"></pre>
-  <button id="copy" class="secondary small" type="button" hidden>Скопировать</button>
+  <h2 id="models">Модели</h2>
+  <p class="sub">Лёгкие модели с русским, которые работают на обычном Linux без видеокарты.</p>
+
+  <div class="table">
+    <table>
+      <thead><tr><th>модель</th><th>размер</th><th>лицензия</th><th>когда брать</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://huggingface.co/t-tech/T-one">T-one</a></td><td>144 МБ</td><td>Apache-2.0</td><td>звонки, поток, лучшая точность в нашем тесте</td></tr>
+        <tr><td><a href="https://huggingface.co/ai-sage/GigaAM-v4">GigaAM v4</a></td><td>486 МБ</td><td>MIT</td><td>лучшее качество на CPU</td></tr>
+        <tr><td><a href="https://alphacephei.com/vosk/models">Vosk small ru</a></td><td>45 МБ</td><td>Apache-2.0</td><td>очень мало памяти, Raspberry Pi</td></tr>
+        <tr><td><a href="https://huggingface.co/openai/whisper-small">Whisper small</a></td><td>484 МБ</td><td>MIT</td><td>привычный Whisper, много языков</td></tr>
+        <tr><td><a href="https://huggingface.co/openai/whisper-base">Whisper base</a></td><td>145 МБ</td><td>MIT</td><td>быстро, но ошибается на живой речи</td></tr>
+        <tr><td><a href="https://huggingface.co/nvidia/stt_ru_fastconformer_hybrid_large_pc">FastConformer ru</a></td><td>459 МБ</td><td>CC-BY-4.0</td><td>если уже есть NeMo</td></tr>
+        <tr><td><a href="https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-russian">wav2vec2 ru</a></td><td>1.26 ГБ</td><td>Apache-2.0</td><td>для экспериментов</td></tr>
+        <tr><td><a href="https://github.com/snakers4/silero-models">Silero</a></td><td>нет данных</td><td class="warn">CC BY-NC-SA</td><td>без коммерции</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="meta">наш тест на Mac, только CPU, живой голос 11 с</p>
+  <div class="table">
+    <table>
+      <thead><tr><th>модель</th><th>WER</th><th>время</th><th>память</th></tr></thead>
+      <tbody>
+        <tr><td>T-one</td><td>0%</td><td>~2 с</td><td>~600 МБ</td></tr>
+        <tr><td>GigaAM v4</td><td>3.8%</td><td>~6 с</td><td>~1.5 ГБ</td></tr>
+        <tr><td>Vosk small</td><td>15.4%</td><td>~2 с</td><td>~250 МБ</td></tr>
+        <tr><td>Whisper small</td><td>15.4%</td><td>~6 с</td><td>~820 МБ</td></tr>
+        <tr><td>Whisper base</td><td>23.1%</td><td>~2 с</td><td>~470 МБ</td></tr>
+        <tr><td>Whisper tiny</td><td>50%</td><td>~2 с</td><td>~420 МБ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="meta">Это быстрая проверка, не бенчмарк. Подробности и цифры авторов в <a href="https://github.com/ananasDDA/stt-ru#модели">README</a>.</p>
 
   <hr>
 
-  <p class="meta foot">Модель скачивается один раз и кешируется браузером. Первый запуск дольше. <a href="https://github.com/ananasDDA/stt-ru">GitHub</a></p>
+  <h2 id="install">Установка</h2>
+  <p class="sub">Ubuntu или Debian. Общая часть для всех моделей.</p>
+<pre class="code">sudo apt install -y python3-venv ffmpeg git
+git clone https://github.com/ananasDDA/stt-ru && cd stt-ru/examples
+python3 -m venv .venv && source .venv/bin/activate</pre>
+
+  <h3>faster-whisper</h3>
+<pre class="code">pip install faster-whisper
+python faster_whisper_ru.py audio.mp3 base</pre>
+
+  <h3>Vosk</h3>
+<pre class="code">pip install vosk numpy
+wget https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip
+unzip vosk-model-small-ru-0.22.zip
+python vosk_ru.py audio.mp3 vosk-model-small-ru-0.22</pre>
+
+  <h3>T-one</h3>
+<pre class="code">sudo apt install -y build-essential cmake
+pip install "git+https://github.com/voicekit-team/T-one.git"
+python tone_ru.py audio.mp3</pre>
+
+  <h3>GigaAM v4</h3>
+<pre class="code">pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+pip install "git+https://github.com/salute-developers/GigaAM.git"
+python gigaam_ru.py audio.mp3</pre>
+
+  <hr>
+
+  <h2 id="python">Из своей программы</h2>
+  <p class="sub">В каждом скрипте есть функция transcribe. Модель грузится один раз.</p>
+<pre class="code">from faster_whisper_ru import transcribe
+
+print(transcribe("meeting.mp3", "small"))</pre>
+
+  <p class="sub">Тяжёлые модели, whisper-large-v3-turbo и GigaAM, можно запустить в <a href="https://colab.research.google.com/github/ananasDDA/stt-ru/blob/main/notebooks/heavy_models_colab.ipynb">Colab</a>.</p>
+
+  <hr>
+  <p class="meta"><a href="https://github.com/ananasDDA/stt-ru">GitHub</a> · код под MIT, у моделей свои лицензии</p>
 </main>
-<script type="module" src="app.js"></script>
+
+<aside id="logs" class="logs" aria-label="Логи" aria-hidden="true">
+  <div class="logs-head">
+    <span class="meta">логи</span>
+    <span>
+      <button id="logs-copy" class="link meta" type="button">скопировать</button>
+      <button id="logs-close" class="link meta" type="button" aria-label="Закрыть">закрыть</button>
+    </span>
+  </div>
+  <pre id="log" class="log"></pre>
+</aside>
+
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
