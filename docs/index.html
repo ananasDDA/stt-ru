@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
@@ -23,15 +23,16 @@
   </div>
 
   <h1>РУ STT в браузере</h1>
-  <p class="sub">Whisper работает у вас на устройстве. Аудио никуда не уходит.</p>
+  <p class="sub">T-one и Whisper работают у вас на устройстве. Аудио никуда не уходит.</p>
 
   <hr>
 
   <div class="row">
     <label class="meta" for="model">модель</label>
     <select id="model" class="meta">
+      <option value="t-tech/T-one" selected>T-one · ~144 МБ · лучший для русского</option>
       <option value="onnx-community/whisper-tiny">whisper-tiny · ~41 МБ</option>
-      <option value="onnx-community/whisper-base" selected>whisper-base · ~77 МБ</option>
+      <option value="onnx-community/whisper-base">whisper-base · ~77 МБ</option>
       <option value="onnx-community/whisper-small">whisper-small · ~249 МБ</option>
     </select>
   </div>
@@ -144,6 +145,6 @@ print(transcribe("meeting.mp3", "small"))</pre>
   <pre id="log" class="log"></pre>
 </aside>
 
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

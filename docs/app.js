@@ -34,9 +34,7 @@ $("logs-copy").onclick = () => navigator.clipboard.writeText($("log").innerText)
 log(`страница открыта · ${navigator.userAgent}`);
 log(`ядер ${navigator.hardwareConcurrency ?? "?"} · память ${navigator.deviceMemory ?? "?"} ГБ · WebGPU ${"gpu" in navigator ? "есть" : "нет"}`);
 
-const worker = new Worker("worker.js?v=2", { type: "module" });
-worker.onerror = (e) => log(`воркер не запустился · ${e.message} · ${e.filename}:${e.lineno}`, "err");
-worker.onmessage = ({ data }) => {
+function onWorker({ data }) {
   if (data.type === "log") log(data.text, data.level);
   if (data.type === "progress") status(data.text);
   if (data.type === "done") {
@@ -50,7 +48,23 @@ worker.onmessage = ({ data }) => {
     status("ошибка, подробности в логах");
     setBusy(false);
   }
-};
+}
+
+const workers = {};
+function workerFor(model) {
+  const file = model === "t-tech/T-one" ? "tone-worker.js?v=3" : "worker.js?v=3";
+  if (!workers[file]) {
+    const w = new Worker(file, { type: "module" });
+    w.onmessage = onWorker;
+    w.onerror = (e) => {
+      log(`воркер ${file} не запустился · ${e.message} · ${e.filename}:${e.lineno}`, "err");
+      status("ошибка, подробности в логах");
+      setBusy(false);
+    };
+    workers[file] = w;
+  }
+  return workers[file];
+}
 
 function setBusy(b) {
   $("rec").disabled = b;
@@ -130,7 +144,8 @@ async function run(blob) {
       status("почти тишина, проверьте микрофон");
       return setBusy(false);
     }
-    worker.postMessage({ audio, model: $("model").value }, [audio.buffer]);
+    const model = $("model").value;
+    workerFor(model).postMessage({ audio, model }, [audio.buffer]);
   } catch (e) {
     log(`не удалось прочитать аудио · ${errText(e)}`, "err");
     status("не удалось прочитать аудио, подробности в логах");
