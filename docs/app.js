@@ -24,6 +24,7 @@ window.addEventListener("unhandledrejection", (e) => log(`необработан
 
 const setLogs = (open) => {
   $("logs").classList.toggle("open", open);
+  document.body.classList.toggle("logs-open", open);
   $("logs").setAttribute("aria-hidden", String(!open));
 };
 $("logs-open").onclick = () => setLogs(!$("logs").classList.contains("open"));

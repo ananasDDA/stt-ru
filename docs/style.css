@@ -17,7 +17,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; transition: padding-right .2s ease; }
+@media (min-width: 900px) { body.logs-open { padding-right: 440px; } }
 main { max-width: 640px; margin: 0 auto; padding: 48px 16px 56px; }
 a { color: var(--fg); text-underline-offset: 3px; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
